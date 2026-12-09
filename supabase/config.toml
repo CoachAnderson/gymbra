@@ -1,0 +1,8 @@
+# Configuração usada pelo Supabase CLI ao publicar as funções
+project_id = "gymbra"
+
+[functions.mp-webhook]
+verify_jwt = false
+
+[functions.ponte-sincronizar]
+verify_jwt = false
