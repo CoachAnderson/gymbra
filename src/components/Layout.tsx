@@ -4,6 +4,7 @@ import { Baby, Building2, CalendarDays, ClipboardList, CreditCard, Dumbbell, Doo
   FileSpreadsheet, HeartPulse, Home, LogOut, MonitorPlay, Menu, ShoppingBag, Sparkles, Sun, Target, TrendingUp, UserCheck, UserRound, Users, Wallet, Waves, X } from 'lucide-react';
 import { useSessao } from '../contexts/Sessao';
 import { Logo } from './Logo';
+import { BarraSuporte } from './BarraSuporte';
 import { TelaCarregando } from './ui';
 import { NOMES_PAPEL, type Area } from '../lib/tipos';
 import { academiaAtiva, diasRestantes } from '../lib/util';
@@ -170,8 +171,10 @@ function Lateral({ aoClicar }: { aoClicar?: () => void }) {
 export function LayoutApp() {
   const [menuAberto, setMenuAberto] = useState(false);
   return (
-    <div className="min-h-screen lg:flex">
-      <aside className="hidden w-64 shrink-0 lg:block">
+    <>
+      <BarraSuporte />
+      <div className="min-h-screen lg:flex">
+        <aside className="hidden w-64 shrink-0 lg:block">
         <div className="fixed inset-y-0 w-64">
           <Lateral />
         </div>
@@ -211,8 +214,9 @@ export function LayoutApp() {
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 lg:py-10">
           <Outlet />
         </main>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 
