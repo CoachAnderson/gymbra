@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: Sora, Inter, system-ui, sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid #ff6b1a;
+  outline-offset: 2px;
+}
