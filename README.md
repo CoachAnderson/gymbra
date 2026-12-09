@@ -497,6 +497,10 @@ A Ponte de Acesso fala direto com três fabricantes:
 - **Hikvision** (catracas, leitoras faciais e controladores de porta), pela ISAPI com autenticação Digest.
   Para a leitora facial, a foto do aluno é enviada ao equipamento.
 - **Henry** (Primme Acesso 8X e SF, Argos), pelo protocolo próprio por socket TCP.
+- **Topdata** (linha Inner: Inner Acesso, Inner Bio), pela EasyInner.dll, através de um programa auxiliar
+  que roda ao lado da Ponte — a biblioteca da Topdata é do Windows e de 32 bits, e o Node não a carrega
+  direto. O lado da Ponte está pronto e testado; o auxiliar precisa ser compilado em x86 e testado no
+  Windows com a SDK instalada, o que não dá para fazer aqui.
 
 Nos dois primeiros, o equipamento recebe a lista de quem pode entrar e continua liberando sozinho se a
 internet cair; a Ponte lê depois as passagens que ficaram guardadas lá dentro. A Henry trabalha ao
@@ -505,12 +509,73 @@ sincronizada na memória do computador da recepção — então a academia tamb�
 internet. No visor da Henry aparece a mesma mensagem do painel ("Pagamento em atraso há 9 dias"), sem
 acento e cortada no tamanho que cabe.
 
-Intelbras, Topdata e ZKTeco ainda não têm driver: a tela de catracas avisa isso ao escolher o fabricante, e
+Intelbras e ZKTeco ainda não têm driver: a tela de catracas avisa isso ao escolher o fabricante, e
 nesses casos a catraca funciona no modo online (quem decide a liberação é o Gymbra) ou pelo QR Code do
 aplicativo. Ligar cada um é escrever um arquivo em `ponte/drivers/` — o molde está no LEIAME da Ponte, junto
 com o que falta para cada fabricante.
 
 A senha das catracas fica só no `config.json` do computador da recepção e nunca sobe para a nuvem.
+
+## Preço: faixas por aluno, publicadas
+
+A assinatura do Gymbra segue a faixa de alunos da academia, e o preço fica numa página aberta — `/precos` —
+que qualquer um abre sem falar com consultor. Os concorrentes de peso não publicam preço, e isso é um
+diferencial de confiança com o dono de academia pequena.
+
+| Faixa | Por mês | No anual |
+| --- | --- | --- |
+| Até 100 alunos | R$ 179 | R$ 1.790 (2 meses grátis) |
+| De 101 a 300 | R$ 279 | R$ 2.790 |
+| De 301 a 600 | R$ 429 | R$ 4.290 |
+| Acima de 600 | sob consulta | — |
+
+Teste grátis de 14 dias para qualquer academia e de 30 dias para quem tem o código do livro, que ainda ganha
+30% de desconto nos primeiros 12 meses. Tudo isso é editável em **Plataforma · Preços**, e o que muda lá
+aparece na hora na página pública.
+
+**A faixa segue a média de alunos ativos dos últimos 30 dias, não o número de um dia.** Isso resolve dois
+problemas de uma vez: um pico no mês não joga a academia para a faixa de cima, e o dono não ganha nada
+descadastrando aluno no fim do mês — o que estragaria o radar de evasão e os indicadores dele mesmo. A
+medição é anotada todo dia pela função `medir_alunos`, agendada no banco (ou pela função `medir-alunos`,
+quando o projeto preferir chamar de fora).
+
+## O painel da Medeiros Labs
+
+A plataforma é a sua parte do sistema: as academias clientes, o dinheiro delas e o suporte.
+
+- **Sair e voltar.** O cabeçalho tem "Minhas academias", que volta para o Gymbra como academia, e "Sair".
+- **Faturas**: emite a fatura do mês para todas as academias ativas de uma vez, pelo valor da faixa de cada
+  uma e já com o desconto de leitor. Quem está na faixa sob consulta é pulada e aparece na lista de motivos,
+  para você emitir com o valor combinado. A fatura aceita boleto, Pix, cartão ou transferência, e a baixa
+  pode ser dada na mão quando o dinheiro cair fora do sistema. Pagamento em dia devolve ao ar a academia que
+  estava suspensa. O dono vê a fatura dele, com boleto e linha digitável, na tela de assinatura.
+- **Entrar para ajudar.** Na lista de academias, "Entrar para ajudar" abre a conta do cliente para você ver
+  o que ele está vendo.
+
+### Como o modo suporte funciona, e por que ele é assim
+
+Entrar na conta de um cliente não pode ser silencioso. Então:
+
+- **Pede o motivo por escrito**, com pelo menos 10 letras, e ele fica registrado.
+- **Começa somente leitura.** Para poder alterar, você escolhe isso na hora de entrar, e a diferença fica
+  registrada também.
+- **Vale por 2 horas** e acaba sozinho; no máximo 8.
+- **Uma sessão por vez**: entrar numa academia encerra a anterior.
+- **Uma faixa cor de âmbar fica no alto da tela** o tempo todo, dizendo em qual academia você está, com que
+  motivo e até quando. Ninguém esquece que está na conta de outra pessoa.
+- **O dono vê quem entrou.** A função `entradas_do_suporte` lista cada entrada, com nome, motivo, se foi só
+  leitura e quando acabou — e só o dono da academia enxerga essa lista.
+
+Por dentro, nada disso precisou de regra nova espalhada pelo banco: a `papel_em`, por onde todas as regras
+de acesso já passavam, passou a reconhecer a sessão de suporte e devolver "dono". Um ponto só, e o sistema
+inteiro reconhece junto.
+
+### Ver o aplicativo do aluno sem entrar na conta dele
+
+Na ficha do aluno, "Ver o app deste aluno" mostra o que ele vê no celular: plano, treino, o que está em
+aberto, as próximas aulas e o crédito. Serve para treinar a equipe e conferir o que foi montado, sem pedir
+a senha de ninguém. É só leitura, e avisa quando o aluno ainda não criou a conta — nesse caso ele não vê
+nada disso no celular até receber o convite.
 
 ## Como colocar no ar
 
@@ -774,4 +839,32 @@ src/pages/ContratoPublico.tsx                    página pública de leitura e a
   reconhece por matrícula e por cartão; quem não está na lista é barrado; cada passagem fica registrada com
   id próprio e a segunda leitura não repete; trocar a lista muda a decisão na hora; a recepção abre a
   catraca pelo sistema; e, derrubada a conexão, a Ponte reconecta sozinha e volta a decidir.
+- Driver Topdata testado contra um simulador do auxiliar que fala o mesmo JSON: a porta de escuta é aberta,
+  o relógio é acertado, só o cartão liberado é gravado dentro da catraca, a decisão sai na hora com o nome
+  ou o motivo no visor, quem não está na lista é negado, o sentido de saída vem do complemento do evento, as
+  passagens guardadas na catraca ("bilhetes") são puxadas e reconhecem o aluno pelo cartão, trocar a lista
+  muda a decisão na mesma hora, a recepção abre a catraca pelo sistema, a Ponte reconecta sozinha quando o
+  auxiliar cai e grava a lista de novo, e auxiliar fora do ar dá erro claro em vez de travar.
+- O corte da mensagem para o visor virou um módulo só (`ponte/drivers/visor.js`), usado pela Henry (32
+  letras) e pela Topdata (16): tira o acento, põe em maiúsculas e não corta palavra no meio — "Pagamento em
+  atraso há 9 dias" vira "PAGAMENTO EM" no visor da Inner, e não "PAGAMENTO EM ATR".
+- Preços: a tabela e as condições do teste são abertas a quem não entrou, mas a faixa de uma academia não —
+  nem para a recepção dela; academia sem aluno cai na primeira faixa e com 150 sobe para a segunda; a
+  academia que teve 400 alunos por 25 dias e descadastrou tudo ontem continua na faixa de 301 a 600, porque
+  a média é 385; a medição diária não pode ser disparada do navegador; o desconto do leitor só vale com o
+  código do livro e só dentro do prazo; o dono de academia não mexe na tabela nem nas condições; e faixa sem
+  nome, faixa com preço zero fora de "sob consulta" e desconto acima de 100% são recusados.
+- Mais um furo da mesma família do anterior, achado nesses testes: `faixa_da_academia` ficou acessível a
+  `anon` porque o Postgres concede execução a `public` por padrão. Revogado de `public` e `anon`, junto com
+  `alunos_ativos`, `media_alunos`, `salvar_faixa` e `salvar_condicoes_do_teste`.
+- Modo suporte: só a Medeiros Labs entra; motivo curto é recusado; academia que não existe é recusada; antes
+  de entrar, o admin não enxerga nada da academia; depois de entrar, enxerga tudo mas não grava em modo
+  leitura; a academia vizinha continua fora do alcance; entrar numa encerra a sessão da outra; sair devolve
+  tudo ao que era; o dono vê a lista de entradas e a recepção não.
+- Faturas: emitir duas vezes na mesma competência atualiza em vez de duplicar; o boleto só é guardado pelo
+  servidor; o navegador não dá baixa automática; baixar duas vezes é recusado; o dono vê só a fatura da
+  própria academia, nem por select direto vê a dos outros, e não emite fatura para ninguém; o lote do mês
+  pula quem está na faixa sob consulta dizendo o motivo; e o vencimento marca sozinho o que passou do prazo.
+- Espelho do aluno: mostra plano, treino, cobranças em aberto, próximas aulas e crédito a quem atende na
+  academia, e some para quem não está mais em suporte.
 - `npm run build` sem erros de TypeScript.
