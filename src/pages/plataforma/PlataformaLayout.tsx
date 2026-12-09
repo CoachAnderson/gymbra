@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet } from 'react-router-dom';
+import { LayoutDashboard, LogOut } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useSessao } from '../../contexts/Sessao';
 import { mensagemErro } from '../../lib/util';
@@ -9,8 +10,10 @@ import { Aviso, Botao } from '../../components/ui';
 const ABAS = [
   { para: '/plataforma', rotulo: 'Visão geral', fim: true },
   { para: '/plataforma/academias', rotulo: 'Academias' },
+  { para: '/plataforma/faturas', rotulo: 'Faturas' },
   { para: '/plataforma/codigos', rotulo: 'Códigos do livro' },
-  { para: '/plataforma/ajustes', rotulo: 'Preço e teste' },
+  { para: '/plataforma/precos', rotulo: 'Preços' },
+  { para: '/plataforma/ajustes', rotulo: 'Ajustes' },
 ];
 
 export function PlataformaLayout() {
@@ -70,7 +73,22 @@ export function PlataformaLayout() {
               <p className="text-xs text-grafite-600">{perfil?.nome ?? sessao?.user.email}</p>
             </div>
           </div>
-          <nav aria-label="Seções do painel" className="flex flex-wrap gap-2">
+          <div className="flex items-center gap-2">
+            <Link
+              to="/app"
+              className="flex min-h-10 items-center gap-1 rounded-full bg-grafite-100 px-4 py-2 text-sm font-semibold text-grafite-700 hover:bg-brand-soft"
+            >
+              <LayoutDashboard className="h-4 w-4" aria-hidden="true" /> Minhas academias
+            </Link>
+            <button
+              type="button"
+              onClick={() => void sair()}
+              className="flex min-h-10 items-center gap-1 rounded-full bg-grafite-100 px-4 py-2 text-sm font-semibold text-grafite-700 hover:bg-brand-soft"
+            >
+              <LogOut className="h-4 w-4" aria-hidden="true" /> Sair
+            </button>
+          </div>
+          <nav aria-label="Seções do painel" className="flex w-full flex-wrap gap-2">
             {ABAS.map((a) => (
               <NavLink
                 key={a.para}

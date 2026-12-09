@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { dataCurta, mensagemErro, reais } from '../../lib/util';
+import { LifeBuoy } from 'lucide-react';
 import { Aviso, Botao, Campo, Cartao } from '../../components/ui';
 
 interface Linha {
@@ -76,6 +77,31 @@ export function Academias() {
     setFicha(data as Ficha);
   }
 
+  /**
+   * Entra na conta da academia para dar suporte. Pede o motivo, que fica
+   * registrado e o dono da academia enxerga depois.
+   */
+  async function entrarSuporte(id: string, nome: string) {
+    const motivo = window.prompt(
+      `Por que você precisa entrar na conta da ${nome}? Isso fica registrado e o dono vê.\n\nEx.: "Chamado 142: o dono não acha a tela de aulas"`,
+    );
+    if (!motivo) return;
+    const mexer = window.confirm(
+      'Vai precisar ALTERAR alguma coisa?\n\nOK = posso alterar. Cancelar = só quero ver (recomendado).',
+    );
+    const { error } = await supabase.rpc('entrar_no_suporte', {
+      p_academia: id,
+      p_motivo: motivo,
+      p_somente_leitura: !mexer,
+      p_horas: 2,
+    });
+    if (error) {
+      setErro(mensagemErro(error));
+      return;
+    }
+    window.location.assign('/app');
+  }
+
   async function estender(id: string) {
     const dias = window.prompt('Quantos dias de teste a mais?', '15');
     if (!dias) return;
@@ -127,6 +153,9 @@ export function Academias() {
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2">
+                    <Botao variante="secundario" onClick={() => void entrarSuporte(a.id, a.nome)}>
+                      <LifeBuoy className="h-4 w-4" aria-hidden="true" /> Entrar para ajudar
+                    </Botao>
                     <Botao variante="secundario" onClick={() => void abrir(a.id)}>
                       {aberta === a.id ? 'Fechar' : 'Ver'}
                     </Botao>
