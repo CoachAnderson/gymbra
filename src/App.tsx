@@ -5,6 +5,7 @@ import { LayoutApp, RotaComAcademia, RotaPrivada, TelaAuth } from './components/
 import { Aviso } from './components/ui';
 import { CriarConta, Entrar, EsqueciSenha, RedefinirSenha } from './pages/Auth';
 import { AceitarConvite, Comecar } from './pages/Comecar';
+import { Precos } from './pages/Precos';
 import { Painel } from './pages/Painel';
 import { AcademiaPage } from './pages/AcademiaPage';
 import { Importar } from './pages/academia/Importar';
@@ -20,6 +21,8 @@ import { PlataformaLayout } from './pages/plataforma/PlataformaLayout';
 import { Academias } from './pages/plataforma/Academias';
 import { Codigos } from './pages/plataforma/Codigos';
 import { Ajustes } from './pages/plataforma/Ajustes';
+import { Precos as PrecosPlataforma } from './pages/plataforma/Precos';
+import { Faturas } from './pages/plataforma/Faturas';
 import { Assinatura } from './pages/Assinatura';
 import { Planos } from './pages/Planos';
 import { Alunos } from './pages/Alunos';
@@ -107,6 +110,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Navigate to="/app" replace />} />
           <Route path="/entrar" element={<Entrar />} />
+          <Route path="/precos" element={<Precos />} />
           <Route path="/criar-conta" element={<CriarConta />} />
           <Route path="/esqueci-senha" element={<EsqueciSenha />} />
           <Route path="/redefinir-senha" element={<RedefinirSenha />} />
@@ -122,6 +126,8 @@ export default function App() {
               <Route path="academias" element={<Academias />} />
               <Route path="codigos" element={<Codigos />} />
               <Route path="ajustes" element={<Ajustes />} />
+              <Route path="precos" element={<PrecosPlataforma />} />
+              <Route path="faturas" element={<Faturas />} />
             </Route>
             <Route path="/meu" element={<LayoutAluno />}>
               <Route index element={<Inicio />} />
