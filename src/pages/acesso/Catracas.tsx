@@ -125,12 +125,21 @@ function FormDispositivo({ inicial, pontes, unidades, aoSalvar, aoCancelar }: {
         ))}
       </Selecao>
       <Campo id="d-modelo" rotulo="Modelo" placeholder="iDBlock Next" value={d.modelo} onChange={(e) => setD({ ...d, modelo: e.target.value })} />
+      {d.fabricante === 'topdata' && (
+        <div className="sm:col-span-2">
+          <Aviso tipo="info">
+            A Topdata conversa por uma biblioteca do Windows, então além da Ponte é preciso rodar o programa
+            auxiliar que vem na pasta <code>topdata-auxiliar</code>, no mesmo computador da recepção. O passo
+            a passo está no LEIAME da Ponte.
+          </Aviso>
+        </div>
+      )}
       {!FABRICANTES_COM_DRIVER.includes(d.fabricante) && (
         <div className="sm:col-span-2">
           <Aviso tipo="alerta">
             A Ponte ainda não conversa direto com equipamento {NOMES_FABRICANTE[d.fabricante]}. Dá para usar
             assim mesmo no modo online, em que quem decide a liberação é o Gymbra, ou pelo QR Code do
-            aplicativo. Hoje a Ponte fala com Control iD, Hikvision e Henry.
+            aplicativo. Hoje a Ponte fala com Control iD, Hikvision, Henry e Topdata.
           </Aviso>
         </div>
       )}
