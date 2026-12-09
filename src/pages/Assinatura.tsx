@@ -23,18 +23,34 @@ const STATUS_MP: Record<string, string> = {
   cancelled: 'cancelada',
 };
 
+interface FaixaAtual {
+  media_alunos: number;
+  ativos_hoje: number;
+  faixa: string;
+  sob_consulta: boolean;
+  preco_mensal: number;
+  desconto_pct: number;
+  preco_com_desconto: number;
+  meses_gratis_anual: number;
+  preco_anual: number;
+}
+
 export function Assinatura() {
   const { atual, recarregar } = useSessao();
   const a = atual!.academia;
   const souDono = atual!.papel === 'dono';
   const ativa = academiaAtiva(a);
   const [preco, setPreco] = useState<number | null | undefined>(undefined);
+  const [faixa, setFaixa] = useState<FaixaAtual | null>(null);
   const [erro, setErro] = useState('');
   const [ocupado, setOcupado] = useState<string | null>(null);
   const texto = encodeURIComponent(`Olá! Quero assinar o Gymbra para a academia ${a.nome}.`);
 
   useEffect(() => {
     supabase.rpc('preco_assinatura').then(({ data }) => setPreco((data as number | null) ?? null));
+    supabase
+      .rpc('faixa_da_academia', { p_academia: a.id })
+      .then(({ data }) => setFaixa((data as FaixaAtual) ?? null));
   }, []);
 
   async function acao(nome: 'assinar' | 'atualizar' | 'cancelar') {
@@ -95,15 +111,42 @@ export function Assinatura() {
             <p className="text-sm">Só o dono da academia cuida da assinatura.</p>
           ) : preco === undefined ? (
             <p className="text-sm text-grafite-600">Carregando…</p>
-          ) : preco ? (
+          ) : faixa ? (
             <>
-              <p className="text-3xl font-extrabold">
-                {reais(preco)}
-                <span className="text-base font-semibold text-grafite-600"> por mês</span>
-              </p>
+              {faixa.sob_consulta ? (
+                <>
+                  <p className="text-2xl font-extrabold">Vamos conversar</p>
+                  <p className="mt-2 text-sm text-grafite-600">
+                    Com {faixa.media_alunos} alunos na média, sua academia sai da tabela e merece uma
+                    conversa. Fale com a gente pelo WhatsApp abaixo.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="text-3xl font-extrabold">
+                    {reais(faixa.preco_com_desconto)}
+                    <span className="text-base font-semibold text-grafite-600"> por mês</span>
+                  </p>
+                  {faixa.desconto_pct > 0 && (
+                    <p className="text-sm text-green-700">
+                      Já com {faixa.desconto_pct}% de desconto de leitor — de {reais(faixa.preco_mensal)} por{' '}
+                      {reais(faixa.preco_com_desconto)}.
+                    </p>
+                  )}
+                  <p className="mt-1 text-sm text-grafite-600">
+                    Faixa <strong>{faixa.faixa}</strong>, pela média de {faixa.media_alunos} alunos ativos nos
+                    últimos 30 dias ({faixa.ativos_hoje} hoje). No plano anual sai{' '}
+                    {reais(faixa.preco_anual)}, com {faixa.meses_gratis_anual} meses grátis.
+                  </p>
+                </>
+              )}
               <p className="mt-2 text-sm text-grafite-600">
                 Cobrança mensal no cartão de crédito, pelo Mercado Pago. Sem fidelidade: cancele quando quiser e use até o fim do mês pago. Os dados do
                 teste continuam todos no sistema.
+              </p>
+              <p className="mt-2 text-sm text-grafite-600">
+                A faixa acompanha a média dos últimos 30 dias, e não o número de um dia só: um pico no mês não
+                te joga para a faixa de cima, e você não precisa descadastrar ninguém para pagar menos.
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {a.mp_assinatura_status === 'authorized' ? (

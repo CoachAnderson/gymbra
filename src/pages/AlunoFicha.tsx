@@ -11,6 +11,7 @@ import { dataCurta, fimDoPlano, hojeISO, idade, lerValor, linkWhatsApp, mascaraC
 import { chamarFuncao } from '../lib/funcoes';
 import { LinhaCobranca } from '../components/AcoesCobranca';
 import { AcessoAluno } from '../components/AcessoAluno';
+import { EspelhoAluno } from '../components/EspelhoAluno';
 import { TecnicoAluno } from '../components/TecnicoAluno';
 import { Cabecalho } from '../components/Layout';
 import { Aviso, Botao, Campo, Cartao, Selecao } from '../components/ui';
@@ -692,6 +693,8 @@ export function AlunoFicha() {
         <TecnicoAluno alunoId={aluno.id} />
 
         <AcessoAluno aluno={aluno} />
+
+        <EspelhoAluno alunoId={aluno.id} />
 
         <Cartao titulo="Cadastro">
           <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
