@@ -1,0 +1,40 @@
+{
+  "url": "https://SEU-PROJETO.supabase.co",
+  "token": "gpa_cole_aqui_o_token_gerado_no_painel",
+  "intervaloSegundos": 30,
+  "porta": 8787,
+  "_comentario": "A senha das catracas fica só neste arquivo, no computador da recepção: ela nunca sobe para a nuvem.",
+  "dispositivos": [
+    {
+      "id": "cole-aqui-o-id-do-dispositivo-cadastrado-no-painel",
+      "nome": "Catraca da entrada",
+      "fabricante": "control_id",
+      "endereco": "192.168.0.50",
+      "usuario": "admin",
+      "senha": "admin",
+      "sentido": "entrada",
+      "modo": "online"
+    },
+    {
+      "id": "cole-aqui-o-id-do-segundo-dispositivo",
+      "nome": "Leitora facial da entrada",
+      "fabricante": "hikvision",
+      "endereco": "192.168.0.60",
+      "usuario": "admin",
+      "senha": "a-senha-do-equipamento",
+      "sentido": "entrada",
+      "porta": 1,
+      "porta_saida": 2,
+      "modo": "offline"
+    },
+    {
+      "id": "cole-aqui-o-id-do-terceiro-dispositivo",
+      "nome": "Catraca Henry da entrada",
+      "fabricante": "henry",
+      "endereco": "192.168.0.70:3000",
+      "sentido": "entrada",
+      "modo": "offline",
+      "_comentario": "A Henry pergunta ao sistema a cada leitura: quem responde é esta Ponte, com a última lista sincronizada. Por isso ela funciona mesmo sem internet."
+    }
+  ]
+}

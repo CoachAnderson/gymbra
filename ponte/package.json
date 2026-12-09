@@ -1,0 +1,14 @@
+{
+  "name": "gymbra-ponte-acesso",
+  "version": "1.0.0",
+  "description": "Ponte de Acesso do Gymbra: liga as catracas da academia ao sistema, e continua funcionando sem internet.",
+  "main": "ponte.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node ponte.js",
+    "simulador": "node simulador-controlid.js",
+    "teste": "node teste.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {}
+}

@@ -1,0 +1,22 @@
+{
+  "name": "Gymbra",
+  "short_name": "Gymbra",
+  "description": "Treino, aulas, pagamentos e entrada na academia.",
+  "lang": "pt-BR",
+  "start_url": "/meu",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F7F8",
+  "theme_color": "#121417",
+  "icons": [
+    { "src": "/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Entrar na academia", "url": "/meu/carteirinha" },
+    { "name": "Meu treino", "url": "/meu/treino" },
+    { "name": "Aulas", "url": "/meu/agenda" }
+  ]
+}
