@@ -517,7 +517,7 @@ export const NOMES_FABRICANTE: Record<Fabricante, string> = {
 
 // Fabricantes cuja Ponte de Acesso já conversa com o equipamento. Nos outros a
 // catraca funciona no modo online (quem decide é a ponte) ou pelo QR Code.
-export const FABRICANTES_COM_DRIVER: Fabricante[] = ['control_id', 'hikvision', 'henry'];
+export const FABRICANTES_COM_DRIVER: Fabricante[] = ['control_id', 'hikvision', 'henry', 'topdata'];
 
 export const NOMES_MOTIVO_ACESSO: Record<MotivoAcesso, string> = {
   liberado: 'Liberado',
